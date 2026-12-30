@@ -43,7 +43,9 @@ class KeyGate:
             json.dump(self._keys, f, ensure_ascii=False, indent=2)
         os.replace(tmp, self.store_path)
 
-    def issue_key(self, email):
+    PLANS = {"free": 1000, "pro": 20000, "team": 100000}
+
+    def issue_key(self, email, plan="free"):
         """이메일 1개당 1키. 원문은 발급 시 1회만 반환."""
         with self._lock:
             for h, rec in self._keys.items():
@@ -52,6 +54,7 @@ class KeyGate:
             key = "krpd_" + secrets.token_urlsafe(32)
             self._keys[_hash(key)] = {
                 "email": email,
+                "plan": plan if plan in self.PLANS else "free",
                 "created": datetime.now(timezone.utc).isoformat(),
                 "usage": {},  # "YYYY-MM": count
             }
@@ -83,15 +86,18 @@ class KeyGate:
                 return 429, {"error": "key_rate_limited", "retry_after_sec": 60}
             month = datetime.now(timezone.utc).strftime("%Y-%m")
             used = rec["usage"].get(month, 0)
-            if used >= self.monthly_quota:
+            quota = self.PLANS.get(rec.get("plan", "free"), self.monthly_quota)
+            if os.environ.get("KRPD_MONTHLY_QUOTA"):
+                quota = self.monthly_quota
+            if used >= quota:
                 return 429, {
                     "error": "monthly_quota_exceeded",
                     "used": used,
-                    "quota": self.monthly_quota,
+                    "quota": quota,
                     "remaining": 0,
                     "reset": month + "-next-month-01",
                 }
             rec["usage"][month] = used + 1
             self._save()
-            return 200, {"used": used + 1, "quota": self.monthly_quota,
-                         "remaining": self.monthly_quota - used - 1}
+            return 200, {"used": used + 1, "quota": quota, "plan": rec.get("plan", "free"),
+                         "remaining": quota - used - 1}

@@ -40,13 +40,17 @@ for kind, addrs in (("도로명", ROAD), ("지번", JIBUN)):
         t0 = time.time()
         try:
             r = resolve_address(a)
-            good = len(r["sigungu_cd"]) == 5 and len(r["bjdong_cd"]) == 5 and bool(r["bun"])
+            # 지번은 번지까지, 도로명(키 없음)은 법정동까지가 성공 기준.
+            # 도로명 번지까지는 주소 API 승인키가 있어야 한다 (needs_bun 표시).
+            good = len(r["sigungu_cd"]) == 5 and len(r["bjdong_cd"]) == 5 and \
+                (bool(r["bun"]) or r.get("needs_bun"))
             if a in KNOWN:
                 good = good and (r["sigungu_cd"], r["bjdong_cd"], r["bun"]) == KNOWN[a]
             ok += good
             rows.append({"kind": kind, "input": a, "ok": bool(good),
                          "code": r["sigungu_cd"] + r["bjdong_cd"],
-                         "bun": r["bun"], "ji": r["ji"],
+                         "bun": r["bun"], "ji": r["ji"], "needs_bun": r.get("needs_bun"),
+                         "source": r.get("source"),
                          "jibun_addr": r["jibun_addr"],
                          "ms": round((time.time() - t0) * 1000)})
         except ResolveError as e:

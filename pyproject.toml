@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "krpd-building-register-address"
+version = "1.1.0"
+description = "한국 주소 한 줄로 건축물대장 지역코드 변환·본조회·변경감지"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[tool.setuptools]
+py-modules = ["address_resolver", "building_register", "key_gate", "server", "fetch_codes"]
