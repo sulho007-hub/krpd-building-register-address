@@ -1,0 +1,1 @@
+# krpd-building-register-address
