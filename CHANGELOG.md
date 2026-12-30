@@ -8,7 +8,7 @@
   - 변경감지 스냅샷·필드 단위 변화 추출
 - MCP JSON-RPC 규격 서버 (도구 3종), `/v1/resolve`·`/v1/building`·`/v1/query`
 - 키 게이트 요금제별 한도 (free/pro/team)
-- 시험 26건 추가, CI, 이슈 템플릿, PRICING/EVIDENCE 문서
+- 시험 26건 추가, 이슈 템플릿, PRICING/EVIDENCE 문서
 
 ## 1.0.0 (2026-12-31)
 - 지번주소 오프라인 변환 (10/10), 주소 API 정확 일치, 키 게이트 (10/10)
