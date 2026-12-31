@@ -33,4 +33,21 @@ try:
 except ar.ResolveError as e:
     assert e.code == "not_found", e.code
     print("OK 정확 일치 없음 -> not_found 오류")
-print("통과 2/2")
+# 시도 명칭 변경 전후 표기(광주광역시 입력 -> 전남광주통합특별시 응답)도 정확 일치로 본다
+# 2026-12-31 실측에서 광주광역시 북구 용봉로 77 이 이 문제로 실패해 추가
+GWANGJU = [
+    {"roadAddr": "전남광주통합특별시 북구 용봉로 77 (용봉동)",
+     "roadAddrPart1": "전남광주통합특별시 북구 용봉로 77",
+     "jibunAddr": "전남광주통합특별시 북구 용봉동 300 전남대학교",
+     "bdMgtSn": "2917010700103000000024363", "lnbrMnnm": "300", "lnbrSlno": "0"},
+    {"roadAddr": "전남광주통합특별시 북구 용봉로138번길 77 (중흥동)",
+     "roadAddrPart1": "전남광주통합특별시 북구 용봉로138번길 77",
+     "jibunAddr": "전남광주통합특별시 북구 중흥동 355-8",
+     "bdMgtSn": "2917010100103550008008225", "lnbrMnnm": "355", "lnbrSlno": "8"},
+]
+ar._search_api = lambda keyword, key, count=20: GWANGJU
+ar._cache.clear()
+r = ar.resolve_address("광주광역시 북구 용봉로 77")
+assert (r["sigungu_cd"], r["bjdong_cd"], r["bun"]) == ("29170", "10700", "300"), r
+print("OK 시도 명칭 변경 표기 정확 일치:", r)
+print("통과 3/3")

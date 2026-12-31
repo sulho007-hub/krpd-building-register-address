@@ -109,13 +109,25 @@ def _search_api(keyword, key, count=20):
     return results.get("juso") or []
 
 
+_SIDO_ALIAS = {"광주광역시": "전남광주통합특별시", "전라남도": "전남광주통합특별시"}
+
+
+def _norm_addr(s):
+    """정확 일치 비교용 정규화. 시도 명칭 변경(광주·전남 통합) 전후 표기를 같게 본다."""
+    s = _norm(s)
+    for old, new in _SIDO_ALIAS.items():
+        if s.startswith(old + " "):
+            return new + s[len(old):]
+    return s
+
+
 def _exact_rows(address, rows):
     """입력 주소와 도로명/지번이 정확히 일치하는 후보만 남긴다."""
-    a = _norm(address)
+    a = _norm_addr(address)
     exact = []
     for r in rows:
-        road = _norm((r.get("roadAddrPart1") or r.get("roadAddr") or "").split("(")[0])
-        jibun = _norm(r.get("jibunAddr") or "")
+        road = _norm_addr((r.get("roadAddrPart1") or r.get("roadAddr") or "").split("(")[0])
+        jibun = _norm_addr(r.get("jibunAddr") or "")
         if a == road or a == jibun or jibun.startswith(a + " "):
             exact.append(r)
     return exact
